@@ -1,0 +1,18 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مسیر من</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#243044;font-family:Tahoma,Arial,sans-serif}header{background:#fff;padding:22px 18px;border-bottom:1px solid #e6eaf0}h1{margin:0;color:#315b87;font-size:25px}main{max-width:760px;margin:auto;padding:16px}.card{background:white;border:1px solid #e4e9f0;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #172b4d0a}input,textarea,button{font:inherit;border-radius:10px;padding:11px;border:1px solid #ccd5e0;background:white;max-width:100%}input,textarea{width:100%;margin:5px 0 10px}button{background:#376b9c;color:white;border:0;cursor:pointer}.task{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eef1f5}.task input{width:auto;margin:0}.muted{color:#718096;font-size:13px}.row{display:flex;gap:8px}.row>*{flex:1}
+</style></head><body><header><h1>مسیر من</h1><div class="muted">برنامه‌ریز روزانه و هفتگی شما</div></header><main>
+<section class="card"><h3>امروز</h3><div id="today"></div><label>کار جدید</label><input id="task" placeholder="مثلاً تمرین موسیقی"><div class="row"><input id="time" type="time"><button onclick="addTask()">افزودن کار</button></div><div id="tasks"></div></section>
+<section class="card"><h3>یادداشت روزانه</h3><textarea id="notes" rows="5" placeholder="یادداشت‌ها و کارهای مهم امروز..."></textarea><button onclick="saveNotes()">ذخیره یادداشت</button></section>
+<section class="card"><h3>اهداف سالانه</h3><input id="goal" placeholder="هدف امسال"><div class="row"><input id="progress" type="number" min="0" max="100" placeholder="درصد پیشرفت"><button onclick="addGoal()">ثبت هدف</button></div><div id="goals"></div></section>
+</main><script>
+const key='masireman-v1';let data=JSON.parse(localStorage.getItem(key)||'{"tasks":[],"goals":[],"notes":""}');
+const fmt=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'});document.getElementById('today').textContent=fmt.format(new Date());
+function save(){localStorage.setItem(key,JSON.stringify(data));render()}
+function addTask(){let t=document.getElementById('task').value.trim();if(!t)return;data.tasks.push({t,time:document.getElementById('time').value,done:false});document.getElementById('task').value='';save()}
+function toggle(i,v){data.tasks[i].done=v;save()}
+function addGoal(){let g=document.getElementById('goal').value.trim();if(!g)return;let p=Math.max(0,Math.min(100,Number(document.getElementById('progress').value)||0));data.goals.push({g,p});document.getElementById('goal').value='';save()}
+function saveNotes(){data.notes=document.getElementById('notes').value;save()}
+function render(){document.getElementById('tasks').innerHTML=data.tasks.map((x,i)=>`<div class="task"><input type="checkbox" ${x.done?'checked':''} onchange="toggle(${i},this.checked)"><span>${x.time||'بدون ساعت'} - ${x.t}</span></div>`).join('');document.getElementById('goals').innerHTML=data.goals.map(x=>`<p>${x.g} — ${x.p}%</p><progress value="${x.p}" max="100" style="width:100%"></progress>`).join('');document.getElementById('notes').value=data.notes}
+render();
+</script></body></html>
